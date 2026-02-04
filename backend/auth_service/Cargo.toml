@@ -1,0 +1,25 @@
+[package]
+name = "auth_service"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+tokio = { workspace = true } 
+tracing = { workspace = true }
+dotenv = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+lazy_static = { workspace = true }
+chrono = { version = "0.4.42", features = ["serde"]}
+uuid = { version = "1.6", features = ["v4", "fast-rng", "serde", "v7"] }
+jsonwebtoken = { workspace = true }
+sha256 = "1.6.0"
+futures = "0.3.31"
+
+actix-web = { workspace = true }
+actix-cors = { workspace = true }
+tracing-actix-web = { workspace = true }
+
+diesel = { workspace = true, features = ["chrono", "postgres", "r2d2"] }
+
+async-nats = { workspace = true }

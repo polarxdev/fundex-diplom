@@ -1,0 +1,98 @@
+services:
+  auth-db:
+    image: postgres:16-alpine
+    container_name: auth_db
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${AUTH_DB_NAME}
+      POSTGRES_USER: ${AUTH_DB_USER}
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_auth_data:/var/lib/postgresql/data
+    networks:
+      - fundex-net
+    restart: always
+
+  kyc-db:
+    image: postgres:16-alpine
+    container_name: kyc_db
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${KYC_DB_NAME}
+      POSTGRES_USER: ${KYC_DB_USER}
+      POSTGRES_PASSWORD: ${KYC_DB_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_kyc_data:/var/lib/postgresql/data
+    networks:
+      - fundex-net
+    restart: always
+
+  auth-service:
+    build:
+      context: ./backend
+      dockerfile: auth_service/Dockerfile
+    volumes:
+      - ./backend/auth_service:/app
+    working_dir: /app
+    container_name: auth_service
+    env_file:
+      - .env
+    restart: always
+    depends_on:
+      - auth-db
+      - nats
+    environment:
+      DATABASE_URL: ${AUTH_DATABASE_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      NATS_PUBLISHER_URL: ${NATS_PUBLISHER_URL}
+    ports:
+      - "${AUTH_SERVICE_PORT}:8080"
+    networks:
+      - fundex-net
+    
+  kyc-service:
+    build:
+      context: ./backend
+      dockerfile: kyc_aml_service/Dockerfile
+    volumes:
+      - ./backend/kyc_aml_service:/app
+    container_name: kyc_service
+    working_dir: /app
+    env_file:
+      - .env
+    restart: always
+    depends_on:
+      - kyc-db
+      - nats
+    environment:
+      DATABASE_URL: ${KYC_DATABASE_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      NATS_PUBLISHER_URL: ${NATS_PUBLISHER_URL}
+    ports:
+      - "${KYC_SERVICE_PORT}:8081"
+    networks:
+      - fundex-net
+
+  nats:
+    image: nats:latest
+    command: ["-js"]
+    ports: 
+      - "4222:4222" #client port
+      - "8222:8222" #monitoring http port
+    networks:
+      - fundex-net
+
+
+networks:
+  fundex-net:
+    driver: bridge
+
+volumes:
+  postgres_auth_data:
+  postgres_kyc_data:

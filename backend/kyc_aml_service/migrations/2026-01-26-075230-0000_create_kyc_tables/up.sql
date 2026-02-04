@@ -1,0 +1,15 @@
+CREATE TABLE investor_request (
+    id VARCHAR PRIMARY KEY,
+    investor_id VARCHAR NOT NULL,
+    file_url TEXT NOT NULL,
+    status VARCHAR NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE company_request (
+    id VARCHAR PRIMARY KEY,
+    company_id VARCHAR NOT NULL,
+    file_url TEXT NOT NULL,
+    status VARCHAR NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
